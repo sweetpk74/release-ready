@@ -22,24 +22,35 @@ function assertVersionId(versionId) {
 
 async function searchIssues(jql, fields) {
   const all = [];
-  let startAt = 0;
+  // POST /rest/api/3/search/jql (Cloud) paginates with an opaque
+  // nextPageToken cursor — there is NO startAt and NO total in the request
+  // or the response (legacy /rest/api/3/search was removed in 2025).
+  // Sending startAt makes Jira reject the call with 400 (seen live 28 Nov
+  // 2026). Terminate on a missing nextPageToken (isLast is unreliable);
+  // the page cap is a circuit breaker against a bad token looping forever.
   const maxResults = 100;
-  // Paginate so large releases (100+ issues) score correctly.
-  for (;;) {
+  const maxPages = 100;
+  let nextPageToken;
+  for (let page = 0; page < maxPages; page++) {
+    const body = { jql, fields, maxResults };
+    if (nextPageToken) body.nextPageToken = nextPageToken;
     const res = await api
       .asApp()
       .requestJira(route`/rest/api/3/search/jql`, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jql, fields, startAt, maxResults }),
+        body: JSON.stringify(body),
       });
     if (!res.ok) {
-      throw new Error(`Jira search failed (${res.status}) for JQL: ${jql}`);
+      const detail = await res.text().catch(() => '');
+      throw new Error(
+        `Jira search failed (${res.status}) for JQL: ${jql} — ${detail.slice(0, 300)}`
+      );
     }
     const data = await res.json();
     all.push(...(data.issues || []));
-    startAt += (data.issues || []).length;
-    if (startAt >= (data.total ?? 0) || (data.issues || []).length === 0) break;
+    if (!data.nextPageToken) break;
+    nextPageToken = data.nextPageToken;
   }
   return all;
 }
