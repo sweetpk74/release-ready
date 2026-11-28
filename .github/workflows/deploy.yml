@@ -27,7 +27,10 @@ jobs:
       - name: Register app on first run
         run: |
           if grep -q '00000000-0000-0000-0000-000000000000' manifest.yml; then
-            forge register --non-interactive
+            SPACE_JSON=$(forge developer-spaces list --json)
+            SPACE_ID=$(echo "$SPACE_JSON" | python3 -c "import json,sys; d=json.load(sys.stdin); items=d if isinstance(d,list) else d.get('spaces') or d.get('developerSpaces') or []; print(items[0]['id'] if items else '')")
+            if [ -z "$SPACE_ID" ]; then echo "No Developer Space found. Create one in the Developer Console first."; exit 1; fi
+            forge register "Release Ready" -s "$SPACE_ID" -y --non-interactive
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add manifest.yml
