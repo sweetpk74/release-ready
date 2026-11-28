@@ -3,7 +3,6 @@ import ForgeReconciler, {
   Button,
   Heading,
   Lozenge,
-  Section,
   Select,
   Spinner,
   Stack,
@@ -56,14 +55,14 @@ function IssuePanel() {
         {data.blockedByOpen} open issue(s)
       </Text>
       {data.blockers.length > 0 && (
-        <Section>
+        <Stack space="space.200">
           <Text>Blocking issues:</Text>
           {data.blockers.map((b) => (
             <Text key={b.key}>
               {b.done ? '✓' : '✗'} {b.key} — {b.summary} ({b.status})
             </Text>
           ))}
-        </Section>
+        </Stack>
       )}
     </Stack>
   );
@@ -170,7 +169,7 @@ function ProjectPage() {
       {loadingResult && <Spinner size="medium" label="Scoring version…" />}
       {error && <Text>Error: {error}</Text>}
       {result && (
-        <Section>
+        <Stack space="space.200">
           <Heading as="h3">
             {result.version?.name || 'Version'}: {result.score ?? '?'}/100
           </Heading>
@@ -188,16 +187,16 @@ function ProjectPage() {
             </Text>
           ))}
           {(result.risks || []).length > 0 && (
-            <Section>
+            <Stack space="space.200">
               <Text>Fix these first:</Text>
               {(result.risks || []).map((r) => (
                 <Text key={`${r.key}-${r.reason}`}>
                   {r.key} — {r.summary} ({r.reason})
                 </Text>
               ))}
-            </Section>
+            </Stack>
           )}
-        </Section>
+        </Stack>
       )}
     </Stack>
   );
