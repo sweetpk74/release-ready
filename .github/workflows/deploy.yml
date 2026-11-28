@@ -1,0 +1,40 @@
+name: Deploy Forge app
+
+# Manual deploys only. Muse triggers this from the API after pushing code.
+# It registers the app on first run, deploys it, and installs it on the dev
+# site. Secrets FORGE_EMAIL and FORGE_API_TOKEN are set by the app owner in
+# the repo settings; the deploy identity never lives in this repo.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm install --global @forge/cli@16
+      - run: forge settings set usage-analytics false
+      - name: Register app on first run
+        run: |
+          if grep -q '00000000-0000-0000-0000-000000000000' manifest.yml; then
+            forge register --non-interactive
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add manifest.yml
+            git commit -m "Register Forge app id"
+            git push
+          else
+            echo "App already registered, skipping."
+          fi
+      - run: forge deploy
+      - run: forge install --site u7257563.atlassian.net --product jira --non-interactive
