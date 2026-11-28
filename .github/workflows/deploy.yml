@@ -40,4 +40,4 @@ jobs:
             echo "App already registered, skipping."
           fi
       - run: forge deploy
-      - run: forge install --site u7257563.atlassian.net --product jira --non-interactive
+      - run: forge install --site u7257563.atlassian.net --product jira --environment development --non-interactive
