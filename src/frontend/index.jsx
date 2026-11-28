@@ -172,25 +172,25 @@ function ProjectPage() {
       {result && (
         <Section>
           <Heading as="h3">
-            {result.version.name}: {result.score}/100
+            {result.version?.name || 'Version'}: {result.score ?? '?'}/100
           </Heading>
           <Lozenge appearance={badge.appearance}>{badge.label}</Lozenge>
           <Text>{result.verdict}</Text>
-          {result.version.released && (
+          {result.version?.released && (
             <Text>This version is already released — the score is a record of how it shipped.</Text>
           )}
           <Text>
-            {result.done}/{result.total} issues done · {result.open} still open
+            {result.done ?? 0}/{result.total ?? 0} issues done · {result.open ?? 0} still open
           </Text>
-          {result.breakdown.map((b) => (
+          {(result.breakdown || []).map((b) => (
             <Text key={b.label}>
               {b.label}: {b.points}/{b.max} — {b.detail}
             </Text>
           ))}
-          {result.risks.length > 0 && (
+          {(result.risks || []).length > 0 && (
             <Section>
               <Text>Fix these first:</Text>
-              {result.risks.map((r) => (
+              {(result.risks || []).map((r) => (
                 <Text key={`${r.key}-${r.reason}`}>
                   {r.key} — {r.summary} ({r.reason})
                 </Text>
@@ -203,6 +203,34 @@ function ProjectPage() {
   );
 }
 
+// Error boundary: without this, any render error unmounts the whole UI Kit
+// iframe and the page goes black with no clue what happened (seen live
+// 28 Nov 2026 after pressing Check readiness). With it, the error is shown
+// as text so it can be diagnosed — and the demo degrades gracefully.
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error: String(error?.message || error) };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <Stack space="space.200">
+          <Heading as="h3">Something went wrong showing this page</Heading>
+          <Text>{this.state.error}</Text>
+          <Text>Refresh the page and try again. If it keeps happening, copy this message.</Text>
+        </Stack>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const App = () => {
   const context = useProductContext();
   // The same UI bundle serves both modules; the module key decides the view.
@@ -213,6 +241,8 @@ const App = () => {
 
 ForgeReconciler.render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </React.StrictMode>
 );
