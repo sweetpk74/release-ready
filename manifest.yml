@@ -1,0 +1,31 @@
+modules:
+  jira:issuePanel:
+    - key: release-ready-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Release Ready
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+    - key: release-ready-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Release Ready
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+  # Registered by the GitHub Actions deploy workflow on first run; it commits
+  # the real app id back to this file. Do not edit the id by hand.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
