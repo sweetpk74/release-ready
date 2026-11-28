@@ -26,6 +26,4 @@ permissions:
 app:
   runtime:
     name: nodejs24.x
-  # Registered by the GitHub Actions deploy workflow on first run; it commits
-  # the real app id back to this file. Do not edit the id by hand.
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/20f82eaa-12f3-4bf4-8b64-db83d8d8de89
