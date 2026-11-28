@@ -40,4 +40,6 @@ jobs:
             echo "App already registered, skipping."
           fi
       - run: forge deploy
-      - run: forge install --site u7257563.atlassian.net --product jira --environment development --non-interactive
+      # --upgrade: the app is already installed from the first deploy;
+      # a plain `forge install` fails on re-install, upgrade reuses it.
+      - run: forge install --site u7257563.atlassian.net --product jira --environment development --upgrade --non-interactive
