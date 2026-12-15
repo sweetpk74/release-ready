@@ -43,3 +43,7 @@ jobs:
       # --upgrade: the app is already installed from the first deploy;
       # a plain `forge install` fails on re-install, upgrade reuses it.
       - run: forge install --site u7257563.atlassian.net --product jira --environment development --upgrade --non-interactive
+      # Production deploy is required before enabling Sharing / creating the
+      # installation link for judges in the Developer Console.
+      - name: Deploy to production
+        run: forge deploy -e production
